@@ -207,17 +207,17 @@ def _draw_metric_card(
     draw.rounded_rectangle([x, y, x + w, y + h], radius=14, fill=pal["card_bg"], outline=pal["fg"], width=3)
 
     pad = 28
-    draw.text((x + pad, y + 22), label, fill=pal["fg"], font=fonts["card_label"])
+    draw.text((x + pad, y + 24), label, fill=pal["fg"], font=fonts["card_label"])
     if subtitle:
         lw = draw.textlength(label, font=fonts["card_label"])
-        draw.text((x + pad + lw + 12, y + 25), f"·  {subtitle}", fill=pal["secondary"], font=fonts["card_sub"])
+        draw.text((x + pad + lw + 12, y + 27), f"·  {subtitle}", fill=pal["secondary"], font=fonts["card_sub"])
     val_w = draw.textlength(value_str, font=fonts["card_value"])
-    draw.text((x + w - pad - val_w, y + 14), value_str, fill=pal["fg"], font=fonts["card_value"])
+    draw.text((x + w - pad - val_w, y + 16), value_str, fill=pal["fg"], font=fonts["card_value"])
 
-    bar_y = y + 104
+    bar_y = y + 110
     _draw_progress_bar(draw, x + pad, bar_y, w - 2 * pad, 22, pct, pal=pal, radius=6)
 
-    detail_y = y + 148
+    detail_y = y + 158
     draw.text((x + pad, detail_y), detail_left, fill=pal["fg"], font=fonts["card_detail"])
     if detail_right:
         rw = draw.textlength(detail_right, font=fonts["card_detail"])
@@ -302,8 +302,8 @@ def render_dashboard(
     fonts = {
         "micro": _load_font(["consolab.ttf", "segoeuib.ttf", "arialbd.ttf"], 21),
         "mail_bar": _load_font(["segoeuib.ttf", "arialbd.ttf"], 26),
-        "time": _load_font(["bahnschrift.ttf", "segoeuib.ttf", "arialbd.ttf"], 158),
-        "ampm": _load_font(["bahnschrift.ttf", "segoeuib.ttf", "arialbd.ttf"], 42),
+        "time": _load_font(["bahnschrift.ttf", "segoeuib.ttf", "arialbd.ttf"], 166),
+        "ampm": _load_font(["bahnschrift.ttf", "segoeuib.ttf", "arialbd.ttf"], 44),
         "date": _load_font(["seguisb.ttf", "segoeui.ttf", "arial.ttf"], 26),
         "weather": _load_font(["consolab.ttf", "segoeuib.ttf", "arialbd.ttf"], 21),
         "section": _load_font(["segoeuib.ttf", "arialbd.ttf"], 26),
@@ -351,6 +351,14 @@ def render_dashboard(
             draw.text((bar_x + 34, pill_cy), label, fill=pal["secondary"], font=fonts["mail_bar"], anchor="lm")
             bar_x += 34 + int(draw.textlength(label, font=fonts["mail_bar"])) + 18
 
+    # Status pills (Gaming, Standby, Mic/Vol Mute)
+    if state.gaming.active:
+        g_txt = "GAMING"
+        gw = int(draw.textlength(g_txt, font=fonts["micro"])) + 20
+        draw.rounded_rectangle([bar_x, pill_top + 2, bar_x + gw, pill_top + pill_h - 2], radius=8, fill=pal["pill_bg"])
+        draw.text((bar_x + 10, pill_cy), g_txt, fill=pal["pill_fg"], font=fonts["micro"], anchor="lm")
+        bar_x += gw + 12
+
     if state.pc_locked:
         st_txt = "STANDBY"
         sw = int(draw.textlength(st_txt, font=fonts["micro"])) + 20
@@ -397,8 +405,8 @@ def render_dashboard(
     draw.line([(margin, y + 34), (WIDTH - margin, y + 34)], fill=pal["fg"], width=2)
 
     # ── Upper Band: Clock + Weather (Left) | Expanded Media / Gmail (Right) ───
-    hero_top = 78
-    hero_bottom = 498
+    hero_top = 74
+    hero_bottom = 524
     split_x = 556
 
     # Left: 12-hour Clock, Date & Local Weather
@@ -414,14 +422,14 @@ def render_dashboard(
     ampm_w = draw.textlength(f" {ampm_str}", font=fonts["ampm"]) if ampm_str else 0
     total_time_w = time_w + ampm_w
     time_x = left_center_x - total_time_w / 2
-    time_y = hero_top + 52
+    time_y = hero_top + 60
     draw.text((time_x, time_y), time_str, fill=pal["fg"], font=fonts["time"])
     if ampm_str:
-        draw.text((time_x + time_w + 8, time_y + 100), ampm_str, fill=pal["secondary"], font=fonts["ampm"])
+        draw.text((time_x + time_w + 8, time_y + 106), ampm_str, fill=pal["secondary"], font=fonts["ampm"])
 
     date_str = state.now.strftime("%A, %d %B %Y").upper()
     date_w = draw.textlength(date_str, font=fonts["date"])
-    draw.text((left_center_x - date_w / 2, time_y + 190), date_str, fill=pal["secondary"], font=fonts["date"])
+    draw.text((left_center_x - date_w / 2, time_y + 200), date_str, fill=pal["secondary"], font=fonts["date"])
 
     # Weather pill right beneath the date
     w = state.weather
@@ -432,7 +440,7 @@ def render_dashboard(
         if ww > (split_x - margin - 28):
             weather_str = f"{w.temp_c:.0f}°C · {w.condition.upper()} · {w.humidity_pct}% RH"
             ww = draw.textlength(weather_str, font=fonts["weather"])
-        wy = time_y + 244
+        wy = time_y + 256
         pill_pad_x = 18
         w_pill_h = 44
         px1 = left_center_x - ww / 2 - pill_pad_x
@@ -526,7 +534,7 @@ def render_dashboard(
             )
             draw.text((pill_x + 15, pill_y + 6), pill_text, fill=pal["fg"], font=fonts["pill"])
 
-        art_size = 334
+        art_size = 360
         art_x = sp_x
         art_y = hero_top + 60
         art_img = _prepare_album_art(media.thumbnail_bytes if media.active else None, art_size, pal)
@@ -540,10 +548,10 @@ def render_dashboard(
             title_text = media.title or "Unknown Track"
             title_font = _select_font(title_text, fonts, "track")
             title_lines = _wrap_text(draw, title_text, title_font, info_w, max_lines=2)
-            ty = art_y + 8
+            ty = art_y + 10
             for line in title_lines:
                 draw.text((info_x, ty), line, fill=pal["fg"], font=title_font)
-                ty += 56
+                ty += 58
 
             artist_text = media.artist or "Unknown Artist"
             artist_font = _select_font(artist_text, fonts, "artist")
@@ -551,7 +559,7 @@ def render_dashboard(
             ty += 12
             for line in artist_lines:
                 draw.text((info_x, ty), line, fill=pal["secondary"], font=artist_font)
-                ty += 40
+                ty += 42
 
             if media.album:
                 album_font = _select_font(media.album, fonts, "album")
@@ -569,29 +577,20 @@ def render_dashboard(
                 dw = draw.textlength(dur_s, font=fonts["card_detail"])
                 draw.text((info_x + info_w - dw, bar_y + 20), dur_s, fill=pal["secondary"], font=fonts["card_detail"])
         else:
-            draw.text((info_x, art_y + 92), "Nothing Playing", fill=pal["fg"], font=fonts["track"])
-            draw.text((info_x, art_y + 154), "Play a track on Spotify", fill=pal["secondary"], font=fonts["artist"])
-            draw.text((info_x, art_y + 198), "or set up gmail_config.json", fill=pal["muted"], font=fonts["album"])
+            draw.text((info_x, art_y + 104), "Nothing Playing", fill=pal["fg"], font=fonts["track"])
+            draw.text((info_x, art_y + 166), "Play a track on Spotify", fill=pal["secondary"], font=fonts["artist"])
+            draw.text((info_x, art_y + 210), "or set up gmail_config.json", fill=pal["muted"], font=fonts["album"])
 
     # ── Heavy Section Divider ─────────────────────────────────────────────────
-    div_y = 516
+    div_y = 542
     draw.line([(margin, div_y), (WIDTH - margin, div_y)], fill=pal["fg"], width=4)
 
-    # ── Lower Band: PC Telemetry (2x2 Grid — uses full lower canvas) ──────────
-    sec_y = div_y + 20
-    draw.text((margin, sec_y), "PC TELEMETRY", fill=pal["fg"], font=fonts["section"])
-    if state.gaming.active:
-        gx = margin + int(draw.textlength("PC TELEMETRY", font=fonts["section"])) + 16
-        g_txt = "GAMING"
-        gw = int(draw.textlength(g_txt, font=fonts["pill"])) + 24
-        draw.rounded_rectangle([gx, sec_y - 1, gx + gw, sec_y + 31], radius=16, fill=pal["pill_bg"])
-        draw.text((gx + 12, sec_y + 15), g_txt, fill=pal["pill_fg"], font=fonts["pill"], anchor="lm")
-
-    grid_y = sec_y + 46
+    # ── Lower Band: 2x2 Telemetry Grid (direct, no section header text) ───────
+    grid_y = div_y + 24
     gap_x = 28
     gap_y = 24
     card_w = (content_w - gap_x) // 2
-    card_h = 212
+    card_h = 222
 
     # CPU Card (name next to header; temp + session max when gaming + wattage below)
     cpu_temp_str = f"{state.pc.cpu_temp_c:.0f}°C" if state.pc.cpu_temp_c is not None else "--°C"

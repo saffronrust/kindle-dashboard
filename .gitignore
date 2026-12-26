@@ -8,6 +8,6 @@ __pycache__/
 gmail_config.json
 weather_config.json
 
-# Local renders & logs
-preview*.png
+# Local renders & logs (root only; docs/ screenshots are committed)
+/preview*.png
 *.log

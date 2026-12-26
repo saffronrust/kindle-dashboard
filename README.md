@@ -2,6 +2,10 @@
 
 A lightweight, Windows-hosted E-Ink desk dashboard designed for a repurposed **Kindle Voyage (`NM460GZ`, 1448 × 1072 landscape, 300 PPI)** sitting beside your monitor.
 
+| Dark Theme (Spotify Playing) | Light Theme (Gmail Idle Swap) |
+| :---: | :---: |
+| ![Dark Theme Preview](docs/preview_dark.png) | ![Light Theme Preview](docs/preview_light.png) |
+
 ---
 
 ## Features
@@ -141,6 +145,9 @@ kindle-dashboard/
 ├── remove_autostart.bat            # Removes the Windows Startup shortcut
 ├── gmail_config.example.json       # Template for local Gmail IMAP credentials (copy to gmail_config.json)
 ├── weather_config.example.json     # Template for pinned weather coordinates (copy to weather_config.json)
+├── docs/                           # Showcase screenshots for the README
+│   ├── preview_dark.png
+│   └── preview_light.png
 └── kindle/
     ├── dashboard.sh                # Standalone SSH client script for jailbroken Kindles
     └── extensions/
