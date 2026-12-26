@@ -1,47 +1,138 @@
-# Kindle Voyage Desk Dashboard
+# Kindle Voyage E-Ink Desk Dashboard
 
-A lightweight Windows-hosted E-Ink dashboard tailored for the **Kindle Voyage (`NM460GZ`, 1072 × 1448, 300 PPI)**.
-
-Shows:
-- **Date & Time** (24h default, `--12h` optional)
-- **Windows PC Telemetry**: CPU %, frequency, core/thread count, NVIDIA GPU load/temp/VRAM (`nvidia-smi`), RAM usage, Disk `C:` usage, live network throughput, and uptime
-- **Spotify Now Playing**: Track title, artist, album, playback status (`PLAYING`/`PAUSED`/`IDLE`), progress bar, and 16-level Floyd-Steinberg dithered album art — pulled directly from **Windows Media Control (SMTC)** with **zero API keys or Spotify Developer setup**.
+A lightweight, Windows-hosted E-Ink desk dashboard designed for a repurposed **Kindle Voyage (`NM460GZ`, 1448 × 1072 landscape, 300 PPI)** sitting beside your monitor.
 
 ---
 
-## 1. Run on Your Windows PC
+## Features
 
-Double-click **`start.bat`** or run in PowerShell:
+- **1448 × 1072 Landscape E-Ink Layout (Light & Dark Themes)**
+  - Pure black-and-white / 16-level grayscale rendering tuned for crisp 300 PPI E-Ink, with both **Light** and **Dark (inverted)** themes selectable directly from the Kindle’s KUAL menu.
+- **12-Hour Clock, Date & Localized Weather**
+  - Giant glanceable 12-hour clock (`--24h` optional), date, and live weather pill (temperature, condition, humidity) via Open-Meteo (zero API key required), pinned to your exact neighborhood/coordinates.
+- **Live Media Display (Spotify, YouTube, Chrome & Windows Media)**
+  - Pulls track title, artist, album, playback status (`PLAYING`/`PAUSED`), live progress bar (with elapsed-time & playback-rate interpolation), and 16-level Floyd-Steinberg dithered cover art directly from **Windows Media Control (SMTC)**—no Spotify API keys or OAuth needed.
+  - Full **Japanese, Chinese, and Korean (CJK)** typography & character-level wrapping via Windows’ built-in Yu Gothic / Malgun Gothic fonts.
+- **Gmail Unread Notifications & Smart Idle Swap**
+  - Prominent **`✉ N NEW EMAILS`** pill in the top bar whenever you have unread mail.
+  - When no media is playing, the media panel automatically swaps to a **Gmail Inbox** view showing your latest 3 unread emails (sender & subject).
+- **PC Telemetry & Gaming Session Peak-Temp Tracker**
+  - Real-time **CPU** (% load, temp, package wattage, clock speed), **GPU** (% load, temp, wattage, VRAM via `nvidia-smi`), **Memory** (used/total GB), and **Network** (live `↓/↑ Mbps`, ping latency in `ms`, and session total RX/TX).
+  - Automatically detects **Gaming Mode** (when GPU load ≥ 35% or power ≥ 65W), shows an inverted **`GAMING`** badge, and tracks session peak CPU/GPU temperatures (`MAX °C`).
+- **Audio & Microphone Mute Badges**
+  - Live **`MIC MUTED`** and **`VOL MUTED`** alert pills in the top bar via Windows Core Audio (`pycaw`).
+- **Kindle Battery Indicator**
+  - Displays the Kindle’s own battery icon, percentage, `CHG` (charging), and `LOW` (≤ 20%) in the top-right bar so you know when to top it up.
+- **Smart Change Detection & Auto-Sleep**
+  - Polls a lightweight 20-byte `/api/version` endpoint every **3 seconds** and only redraws the E-Ink screen when something meaningfully changes (song change, new email, mute toggle, minute tick, or load/temp shift).
+  - Automatically lets the Kindle sleep when you lock (`Win+L`) or shut down your Windows PC, and wakes back up when your PC returns.
+
+---
+
+## Setup Guide
+
+### 1. Windows PC Setup
+
+**Prerequisites:** Windows 10/11, Python 3.11+
 
 ```powershell
-.\.venv\Scripts\python.exe server.py --port 8080 --refresh 15
+git clone https://github.com/saffronrust/kindle-dashboard.git
+cd kindle-dashboard
+python -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements.txt
 ```
 
-- **PC Preview:** `http://localhost:8080/`
-- **Raw Kindle PNG:** `http://<YOUR_PC_IP>:8080/dashboard.png`
-- **Kindle Browser Mode (no jailbreak):** `http://<YOUR_PC_IP>:8080/kindle`
-
-### Windows Firewall (one-time)
-Allow port `8080` on your Private network so the Kindle can reach your PC:
+**Allow port `8080` through Windows Firewall** (run once in an elevated PowerShell):
 ```powershell
 New-NetFirewallRule -DisplayName "Kindle Dashboard" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private
 ```
 
+**Test locally:** Double-click `start.bat` and open `http://localhost:8080/` in your browser.
+
 ---
 
-## 2. Display on Your Kindle Voyage
+### 2. CPU Temperature & Wattage (LibreHardwareMonitor)
 
-### Option A: Quick Test (No Jailbreak Needed)
-1. On the Kindle home screen, type `~ds` in the search bar and press Enter (disables sleep/screensaver until next reboot).
-2. Open the Kindle **Experimental Browser** and navigate to:
-   `http://<YOUR_PC_IP>:8080/kindle`
+Windows does not natively expose AMD Ryzen (`Tctl/Tdie`) or Intel CPU package temps/wattage without a sensor provider.
 
-### Option B: Full-Screen Native E-Ink (Jailbroken — Recommended)
-1. Jailbreak firmware `5.13.3` via [kindlemodding.org](https://kindlemodding.org) (**KindleBreak** or **WinterBreak**), then install **KUAL**, **MRPI**, and **USBNetwork** (or **FBInk**).
-2. Edit `SERVER_URL` at the top of `kindle/dashboard.sh` with your PC's IP address (or `192.168.15.201` if connecting over USBNetwork).
-3. Copy `kindle/dashboard.sh` to `/mnt/us/dashboard/dashboard.sh` on your Kindle.
-4. SSH into your Kindle and run:
-   ```sh
-   sh /mnt/us/dashboard/dashboard.sh
+1. Install **LibreHardwareMonitor**:
+   ```powershell
+   winget install LibreHardwareMonitor.LibreHardwareMonitor
    ```
-   Press `Ctrl+C` (or reboot the Kindle) anytime to restore the normal Kindle interface.
+2. Launch it (as Administrator) and enable these settings under **Options**:
+   - **Minimize to Tray**
+   - **Minimize on Close**
+   - **Start Minimized**
+   - **Run On Windows Startup**
+   - **Remote Web Server → Run** (port `8085`, recommended for ~5ms reads; WMI is also supported automatically as a fallback)
+
+*(NVIDIA GPU temperature, VRAM, and wattage work automatically via `nvidia-smi`.)*
+
+---
+
+### 3. Gmail Notifications (`gmail_config.json`)
+
+Uses Python’s built-in read-only IMAP over SSL (`imap.gmail.com:993`, checked every 60 seconds). Credentials stay strictly local on your PC and are ignored by Git.
+
+1. Make sure **2-Step Verification** is enabled on your Google Account.
+2. Create an App Password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) (e.g., named `Kindle Dashboard`).
+3. Copy `gmail_config.example.json` to **`gmail_config.json`** and fill in your credentials:
+   ```json
+   {
+     "email": "your-email@gmail.com",
+     "app_password": "xxxx xxxx xxxx xxxx"
+   }
+   ```
+
+---
+
+### 4. Localized Weather (`weather_config.json`)
+
+By default, the dashboard auto-detects your approximate location by IP. To pin weather to your exact neighborhood (and prevent VPNs from changing it):
+
+1. Copy `weather_config.example.json` to **`weather_config.json`**.
+2. Set your town/city name and latitude/longitude (right-click anywhere in Google Maps to copy coordinates):
+   ```json
+   {
+     "city": "Singapore",
+     "lat": 1.3521,
+     "lon": 103.8198
+   }
+   ```
+
+---
+
+### 5. Silent Windows Auto-Start
+
+To run the dashboard server invisibly in the background whenever Windows boots (no console window):
+
+1. Edit the path inside `start_silent.vbs` if you cloned the repo into a different folder.
+2. Create a shortcut to `wscript.exe "<path>\start_silent.vbs"` inside your Windows Startup folder (`Win+R` → `shell:startup`).
+3. Use `restart_server.bat` anytime you want to restart the silent background server, or `remove_autostart.bat` to remove the Startup shortcut.
+
+---
+
+### 6. Kindle Voyage Setup
+
+#### Option A: Fullscreen Native E-Ink (Jailbroken — Recommended)
+1. Jailbreak your Kindle Voyage following [kindlemodding.org](https://kindlemodding.org) (e.g., **WinterBreak** on firmware `5.13.6`), then install the **Hotfix**, **MRPI**, and **KUAL**.
+2. Edit `PC_IP` in `kindle/extensions/desk-dashboard/run.sh` to match your Windows PC’s local IP address.
+3. Plug your Kindle into your PC via USB and copy `kindle/extensions/desk-dashboard` into the Kindle’s `extensions\` folder (so it becomes `extensions\desk-dashboard\`).
+4. Safely eject the Kindle, then open **KUAL → Desk Dashboard → Start Fullscreen (Light / Dark)**.
+   - To exit back to the normal Kindle screen, open KUAL → **Stop Dashboard** (or hold the power button to restart).
+
+#### Option B: Quick Preview (No Jailbreak)
+1. Type `~ds` in the Kindle home search bar to disable screensaver/sleep.
+2. Open the Kindle Experimental Browser to `http://<YOUR_PC_IP>:8080/kindle` (append `?rotate=90` to flip orientation).
+
+---
+
+## Endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| `GET /` or `/preview` | Live PC browser preview inside a Kindle bezel |
+| `GET /dashboard.png` | Rendered `1448×1072` grayscale PNG (`?rotate=270&theme=dark&bat=82&chg=0`) |
+| `GET /api/version` | Lightweight change-detection hash + `X-Kindle-Sleep` header |
+| `GET /api/state` | Current telemetry, weather, media, audio, and Gmail state as JSON |
+| `GET /kindle` | Preloaded auto-swapping browser view for non-jailbroken Kindles |
