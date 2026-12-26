@@ -1,0 +1,13 @@
+# Python virtual environment & caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Private local configuration (contains Gmail App Password & personal location)
+gmail_config.json
+weather_config.json
+
+# Local renders & logs
+preview*.png
+*.log

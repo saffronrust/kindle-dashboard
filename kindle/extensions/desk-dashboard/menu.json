@@ -1,0 +1,28 @@
+{
+    "items": [
+        {
+            "name": "Desk Dashboard",
+            "priority": 1,
+            "items": [
+                {
+                    "name": "Start Fullscreen (Light)",
+                    "priority": 1,
+                    "action": "/mnt/us/extensions/desk-dashboard/run.sh 270 light",
+                    "exitmenu": true
+                },
+                {
+                    "name": "Start Fullscreen (Dark)",
+                    "priority": 2,
+                    "action": "/mnt/us/extensions/desk-dashboard/run.sh 270 dark",
+                    "exitmenu": true
+                },
+                {
+                    "name": "Stop Dashboard",
+                    "priority": 3,
+                    "action": "/mnt/us/extensions/desk-dashboard/run.sh stop",
+                    "exitmenu": true
+                }
+            ]
+        }
+    ]
+}
