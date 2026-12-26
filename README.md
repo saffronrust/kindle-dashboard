@@ -127,6 +127,31 @@ To run the dashboard server invisibly in the background whenever Windows boots (
 
 ---
 
+## Repository Structure
+
+```text
+kindle-dashboard/
+├── collectors.py                   # Collects PC telemetry, LibreHardwareMonitor, nvidia-smi, weather, SMTC media, audio mute & Gmail IMAP
+├── renderer.py                     # 1448×1072 (300 PPI) E-Ink Pillow renderer (Light & Dark themes, CJK fonts, dithered album art)
+├── server.py                       # Lightweight HTTP server (/dashboard.png, /api/version, /api/state, /preview, /kindle)
+├── requirements.txt                # Python dependencies
+├── start.bat                       # Launch dashboard server with visible console window
+├── start_silent.vbs                # Silent background launcher (pythonw.exe, no console window)
+├── restart_server.bat              # One-click restart for the silent background server
+├── remove_autostart.bat            # Removes the Windows Startup shortcut
+├── gmail_config.example.json       # Template for local Gmail IMAP credentials (copy to gmail_config.json)
+├── weather_config.example.json     # Template for pinned weather coordinates (copy to weather_config.json)
+└── kindle/
+    ├── dashboard.sh                # Standalone SSH client script for jailbroken Kindles
+    └── extensions/
+        └── desk-dashboard/         # Drop-in KUAL extension for one-tap Light/Dark fullscreen launch
+            ├── config.xml          # KUAL extension metadata
+            ├── menu.json           # KUAL menu entries (Start Light, Start Dark, Stop)
+            └── run.sh              # Smart 3s /api/version poller, battery reporter & auto-sleep handler
+```
+
+---
+
 ## Endpoints
 
 | Endpoint | Description |
